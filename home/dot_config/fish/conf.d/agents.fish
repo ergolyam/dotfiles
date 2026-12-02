@@ -5,16 +5,27 @@ function codex --description "Run agent in a persistent podman container"
     set -l tmpdir "/tmp/$container_name"
     set -l datadir "$HOME/.local/share/$agent"
 
-    if test "$argv[1]" = clean
-        if podman container exists "$container_name"
-            podman rm -f --time 0 "$container_name"
-            and rm -rf -- "$tmpdir"
-            or return $status
-            echo "Cleaned up $container_name"
-        else
-            echo "Nothing to clean: $container_name"
-        end
-        return 0
+    switch "$argv[1]"
+        case clean
+            if podman container exists "$container_name"
+                podman rm -f --time 0 "$container_name"
+                and rm -rf -- "$tmpdir"
+                or return $status
+                echo "Cleaned up $container_name"
+            else
+                echo "Nothing to clean: $container_name"
+            end
+            return 0
+
+        case stop
+            if podman container exists "$container_name"
+                podman stop "$container_name"
+                or return $status
+                echo "Stopped $container_name"
+            else
+                echo "Nothing to stop: $container_name"
+            end
+            return 0
     end
 
     mkdir -p "$tmpdir" "$datadir"
