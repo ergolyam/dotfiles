@@ -19,7 +19,7 @@ function codex --description "Run agent in a persistent podman container"
 
         case stop
             if podman container exists "$container_name"
-                podman stop "$container_name"
+                podman stop --time 0 "$container_name"
                 or return $status
                 echo "Stopped $container_name"
             else
